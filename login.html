@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Portal — Day Zeros Hunter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-primary:#060D1A;
+    --bg-secondary:#0F1B30;
+    --bg-tertiary:#16253F;
+    --accent-primary:#3B82F6;
+    --accent-secondary:#22D3EE;
+    --text-primary:#E7ECF5;
+    --text-muted:#8593AC;
+    --border:rgba(255,255,255,0.08);
+    --success:#34D399;
+    --danger:#F87171;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg-primary);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* Advanced background grid & cyber dots mesh */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle, rgba(34,211,238,0.05) 1.5px, transparent 1.5px),
+      linear-gradient(rgba(59,130,246,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.02) 1px, transparent 1px);
+    background-size:32px 32px, 64px 64px, 64px 64px;
+    pointer-events:none;
+    z-index:-2;
+  }
+  
+  /* Glowing background blobs */
+  .bg-glow-1, .bg-glow-2 {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .bg-glow-1 {
+    background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+    top: -10%; left: -10%;
+    animation: floatGlow1 25s infinite alternate ease-in-out;
+  }
+  .bg-glow-2 {
+    background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+    bottom: -10%; right: -10%;
+    animation: floatGlow2 30s infinite alternate ease-in-out;
+  }
+  
+  @keyframes floatGlow1 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(120px, 90px) scale(1.15); }
+    100% { transform: translate(-60px, 160px) scale(0.9); }
+  }
+  @keyframes floatGlow2 {
+    0% { transform: translate(0, 0) scale(0.9); }
+    50% { transform: translate(-140px, -70px) scale(1.1); }
+    100% { transform: translate(90px, -110px) scale(1); }
+  }
+
+  .scanline {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0),
+      rgba(255,255,255,0) 50%,
+      rgba(34,211,238,0.008) 50%,
+      rgba(34,211,238,0.008)
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Glassmorphism card panel design system */
+  .login-card {
+    background: rgba(15, 27, 48, 0.65) !important;
+    backdrop-filter: blur(16px) saturate(110%);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .logo{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.5px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:24px;
+  }
+  .logo-mark{
+    width:10px;height:10px;
+    background:var(--accent-secondary);
+    border-radius:2px;
+    box-shadow:0 0 12px var(--accent-secondary);
+    flex-shrink:0;
+  }
+  .logo span{color:var(--accent-secondary);}
+
+  h1{
+    font-family:var(--font-display);
+    font-size:24px;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  p.subtitle{
+    color:var(--text-muted);
+    font-size:14px;
+    margin-bottom:24px;
+  }
+
+  /* Tabs toggle */
+  .auth-tabs{
+    display:flex;
+    background:var(--bg-primary);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:4px;
+    margin-bottom:24px;
+  }
+  .auth-tab{
+    flex:1;
+    background:transparent;
+    border:none;
+    color:var(--text-muted);
+    font-weight:600;
+    font-size:13.5px;
+    padding:8px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .auth-tab.active{
+    background:var(--bg-tertiary);
+    color:var(--text-primary);
+  }
+
+  /* Form Elements */
+  .field{
+    margin-bottom:18px;
+    text-align:left;
+  }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--text-muted);
+    margin-bottom:6px;
+    font-weight:500;
+  }
+  .field input{
+    width:100%;
+    background:var(--bg-primary);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:11px 13px;
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    font-size:14px;
+    transition:border-color 0.2s;
+  }
+  .field input:focus{
+    outline:none;
+    border-color:var(--accent-primary);
+  }
+
+  .btn-submit{
+    width:100%;
+    padding:13px;
+    background:var(--accent-primary);
+    color:#fff;
+    font-weight:600;
+    font-size:14.5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    transition:background 0.2s, transform 0.2s;
+    margin-bottom:16px;
+  }
+  .btn-submit:hover{
+    background:#2563EB;
+    transform:translateY(-1px);
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    margin:20px 0;
+    color:var(--text-muted);
+    font-size:11px;
+    font-family:var(--font-mono);
+  }
+  .divider::before, .divider::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--border);
+  }
+  .divider span{
+    padding:0 12px;
+  }
+
+  /* Google Sign-in Button */
+  .google-btn{
+    width:100%;
+    padding:13px;
+    background:#fff;
+    color:#1f1f1f;
+    font-weight:500;
+    font-size:14px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    transition:background 0.2s, transform 0.2s;
+  }
+  .google-btn:hover{
+    background:#f5f5f5;
+    transform:translateY(-1px);
+  }
+  .google-icon{
+    width:18px;height:18px;
+  }
+
+  .back-btn{
+    display:inline-block;
+    margin-top:20px;
+    font-size:13px;
+    color:var(--text-muted);
+    transition:color 0.2s;
+  }
+  .back-btn:hover{
+    color:var(--text-primary);
+  }
+
+  .error-box{
+    background:rgba(248,113,113,0.1);
+    border:1px solid rgba(248,113,113,0.3);
+    color:var(--danger);
+    padding:10px 14px;
+    border-radius:6px;
+    font-size:13.5px;
+    margin-bottom:18px;
+    display:none;
+    text-align:left;
+  }
+
+  /* Notification overlay */
+  .notification{
+    position:absolute;
+    bottom:24px;
+    background:var(--bg-tertiary);
+    border:1px solid var(--success);
+    color:var(--success);
+    padding:12px 24px;
+    border-radius:8px;
+    font-size:14px;
+    display:none;
+    z-index:10;
+    animation:slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from{transform:translateY(20px); opacity:0;}
+    to{transform:translateY(0); opacity:1;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<div class="scanline"></div>
+
+<div class="login-card">
+  <a href="index.html" class="logo"><span class="logo-mark"></span>DAY ZEROS <span>HUNTER</span></a>
+  <h1 id="portalTitle">Access Portal</h1>
+  <p class="subtitle" id="portalSub">Login to your security command console</p>
+
+  <div class="auth-tabs">
+    <button class="auth-tab active" id="tabLogin">Sign In</button>
+    <button class="auth-tab" id="tabSignup">Sign Up</button>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Form structure handling dynamic view -->
+  <form id="authForm">
+    <!-- Signup fields (Hidden on login mode) -->
+    <div class="field" id="nameField" style="display: none;">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" placeholder="John Doe">
+    </div>
+    
+    <div class="field">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" required placeholder="customer@company.com">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" required placeholder="••••••••">
+    </div>
+    
+    <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
+  </form>
+
+  <div class="divider">
+    <span>OR AUTHENTICATE</span>
+  </div>
+
+  <button class="google-btn" id="googleBtn">
+    <svg class="google-icon" viewBox="0 0 24 24">
+      <path fill="#EA4335" d="M12 5.04c1.7 0 3.2.6 4.4 1.8l3.3-3.3C17.7 1.6 15 0 12 0 7.3 0 3.3 2.7 1.3 6.6l3.9 3C6.1 7.2 8.8 5.04 12 5.04z"/>
+      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.1-2 3.7-4.9 3.7-8.7z"/>
+      <path fill="#FBBC05" d="M5.2 14.3c-.3-.8-.4-1.7-.4-2.3s.1-1.5.4-2.3L1.3 6.6C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l3.9-3.1z"/>
+      <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.2 0-5.9-2.2-6.8-5.1l-3.9 3C3.3 21.3 7.3 24 12 24z"/>
+    </svg>
+    Sign In with Google
+  </button>
+
+  <p style="font-size: 12px; color: var(--text-muted); margin-top: 14px;">Demo admin: <span style="font-family: var(--font-mono); color: var(--accent-secondary);">admin@dayzeroshunter.com</span> / <span style="font-family: var(--font-mono); color: var(--accent-secondary);">admin</span></p>
+
+  <a href="index.html" class="back-btn">← Return to Homepage</a>
+</div>
+
+<div class="notification" id="notif">Success! Redirecting...</div>
+
+<script>
+  let mode = 'login'; // 'login' or 'signup'
+
+  const tabLogin = document.getElementById('tabLogin');
+  const tabSignup = document.getElementById('tabSignup');
+  const nameField = document.getElementById('nameField');
+  const portalTitle = document.getElementById('portalTitle');
+  const portalSub = document.getElementById('portalSub');
+  const nameInput = document.getElementById('name');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorBox = document.getElementById('errorBox');
+  const notif = document.getElementById('notif');
+
+  // Toggle to Login Mode
+  tabLogin.addEventListener('click', () => {
+    mode = 'login';
+    tabLogin.classList.add('active');
+    tabSignup.classList.remove('active');
+    nameField.style.display = 'none';
+    nameInput.required = false;
+    portalTitle.textContent = 'Access Portal';
+    portalSub.textContent = 'Login to your security command console';
+    submitBtn.textContent = 'Sign In';
+    errorBox.style.display = 'none';
+  });
+
+  // Toggle to Signup Mode
+  tabSignup.addEventListener('click', () => {
+    mode = 'signup';
+    tabSignup.classList.add('active');
+    tabLogin.classList.remove('active');
+    nameField.style.display = 'block';
+    nameInput.required = true;
+    portalTitle.textContent = 'Register Account';
+    portalSub.textContent = 'Sign up to request audits and track files';
+    submitBtn.textContent = 'Create Customer Account';
+    errorBox.style.display = 'none';
+  });
+
+  function saveSessionAndRedirect(user) {
+    localStorage.setItem('dzh_session', JSON.stringify(user));
+    errorBox.style.display = 'none';
+    notif.style.display = 'block';
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 1200);
+  }
+
+  // Handle Form Submission
+  document.getElementById('authForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    errorBox.style.display = 'none';
+    
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    
+    let url = '/api/login';
+    let payload = { email, password };
+    
+    if (mode === 'signup') {
+      const name = nameInput.value.trim();
+      url = '/api/signup';
+      payload = { name, email, password };
+    }
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      const resData = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(resData.error || 'Authentication failed.');
+      }
+      
+      if (resData.success && resData.user) {
+        saveSessionAndRedirect(resData.user);
+      }
+    } catch (err) {
+      console.error(err);
+      errorBox.textContent = err.message || 'Server connection failed.';
+      errorBox.style.display = 'block';
+    }
+  });
+
+  // Mock Google Sign-In (returns Admin Specialist)
+  document.getElementById('googleBtn').addEventListener('click', function() {
+    const user = {
+      name: 'Anmol Singh Rajput',
+      email: 'anmol.singh@dayzeroshunter.com',
+      avatar: 'owner.jpeg',
+      role: 'Admin'
+    };
+    saveSessionAndRedirect(user);
+  });
+</script>
+
+</body>
+</html>

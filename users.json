@@ -1,0 +1,10 @@
+[
+  {
+    "id": "admin-1",
+    "name": "Admin Specialist",
+    "email": "admin@dayzeroshunter.com",
+    "password": "admin",
+    "role": "Admin",
+    "avatar": "owner.jpeg"
+  }
+]

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penetration Testing as a Service (PTaaS) — Day Zeros Hunter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-primary:#060D1A;
+    --bg-secondary:#0F1B30;
+    --bg-tertiary:#16253F;
+    --accent-primary:#3B82F6;
+    --accent-secondary:#22D3EE;
+    --text-primary:#E7ECF5;
+    --text-muted:#8593AC;
+    --border:rgba(255,255,255,0.08);
+    --success:#34D399;
+    --warn:#FBBF24;
+    --danger:#F87171;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth;}
+  body{
+    background:var(--bg-primary);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+
+  .container{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* Advanced background grid & cyber dots mesh */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle, rgba(34,211,238,0.05) 1.5px, transparent 1.5px),
+      linear-gradient(rgba(59,130,246,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.02) 1px, transparent 1px);
+    background-size:32px 32px, 64px 64px, 64px 64px;
+    pointer-events:none;
+    z-index:-2;
+  }
+  
+  /* Glowing background blobs */
+  .bg-glow-1, .bg-glow-2 {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .bg-glow-1 {
+    background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+    top: -10%; left: -10%;
+    animation: floatGlow1 25s infinite alternate ease-in-out;
+  }
+  .bg-glow-2 {
+    background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+    bottom: -10%; right: -10%;
+    animation: floatGlow2 30s infinite alternate ease-in-out;
+  }
+  
+  @keyframes floatGlow1 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(120px, 90px) scale(1.15); }
+    100% { transform: translate(-60px, 160px) scale(0.9); }
+  }
+  @keyframes floatGlow2 {
+    0% { transform: translate(0, 0) scale(0.9); }
+    50% { transform: translate(-140px, -70px) scale(1.1); }
+    100% { transform: translate(90px, -110px) scale(1); }
+  }
+
+  .scanline {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0),
+      rgba(255,255,255,0) 50%,
+      rgba(34,211,238,0.008) 50%,
+      rgba(34,211,238,0.008)
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Glassmorphism card panel design system */
+  .ptaas-card, .compare-table-container, form, .layer-card {
+    background: rgba(15, 27, 48, 0.65) !important;
+    backdrop-filter: blur(16px) saturate(110%);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* ===== HEADER ===== */
+  header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(6,13,26,0.85);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 32px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:0.5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .logo-mark{
+    width:10px;height:10px;
+    background:var(--accent-secondary);
+    border-radius:2px;
+    box-shadow:0 0 12px var(--accent-secondary);
+    flex-shrink:0;
+  }
+  .logo span{color:var(--accent-secondary);}
+  .nav-links{display:flex; gap:36px; font-size:14.5px; color:var(--text-muted);}
+  .nav-links a{transition:color 0.2s;}
+  .nav-links a:hover{color:var(--text-primary);}
+  .nav-links a.active{color:var(--accent-secondary); font-weight:500;}
+  
+  .header-actions{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .nav-cta{
+    padding:10px 20px;
+    background:var(--accent-primary);
+    color:#fff;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:600;
+    transition:background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover{background:#2563EB; transform:translateY(-1px);}
+
+  /* Login session styles */
+  .session-profile{
+    display:none;
+    align-items:center;
+    gap:12px;
+    position:relative;
+    cursor:pointer;
+  }
+  .session-avatar{
+    width:32px;height:32px;
+    border-radius:50%;
+    border:1px solid var(--accent-secondary);
+    object-fit:cover;
+  }
+  .session-dropdown{
+    display:none;
+    position:absolute;
+    top:40px;right:0;
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:8px;
+    width:160px;
+    padding:8px 0;
+    box-shadow:0 10px 25px rgba(0,0,0,0.5);
+    z-index:10;
+  }
+  .session-dropdown a, .session-dropdown button{
+    display:block;
+    width:100%;
+    padding:10px 16px;
+    text-align:left;
+    font-size:13.5px;
+    color:var(--text-muted);
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    transition:background 0.2s, color 0.2s;
+  }
+  .session-dropdown a:hover, .session-dropdown button:hover{
+    background:var(--bg-tertiary);
+    color:var(--text-primary);
+  }
+
+  /* ===== HERO SECTION ===== */
+  .hero{
+    padding:100px 0 80px;
+    text-align:center;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    letter-spacing:2px;
+    color:var(--accent-secondary);
+    text-transform:uppercase;
+    margin-bottom:18px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before, .eyebrow::after{
+    content:'';
+    width:12px;height:1px;
+    background:var(--accent-secondary);
+  }
+  .hero h1{
+    font-family:var(--font-display);
+    font-size:52px;
+    line-height:1.15;
+    font-weight:700;
+    max-width:850px;
+    margin:0 auto 20px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:transparent;
+    background:linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip:text;
+    background-clip:text;
+  }
+  .hero p{
+    font-size:17.5px;
+    color:var(--text-muted);
+    max-width:680px;
+    margin:0 auto 36px;
+  }
+  .cta-group{
+    display:flex;
+    justify-content:center;
+    gap:16px;
+  }
+  .btn-primary{
+    padding:14px 28px;
+    background:var(--accent-primary);
+    color:#fff;
+    border-radius:6px;
+    font-weight:600;
+    font-size:15px;
+    transition:background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover{background:#2563EB; transform:translateY(-1px);}
+  .btn-secondary{
+    padding:14px 28px;
+    background:transparent;
+    color:var(--text-primary);
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-weight:600;
+    font-size:15px;
+    transition:background 0.2s, border-color 0.2s;
+  }
+  .btn-secondary:hover{border-color:var(--text-primary); background:rgba(255,255,255,0.02);}
+
+  /* ===== FEATURES GRID ===== */
+  .section-pad{
+    padding:90px 0;
+  }
+  .section-head{
+    text-align:center;
+    margin-bottom:60px;
+  }
+  .section-head h2{
+    font-family:var(--font-display);
+    font-size:36px;
+    font-weight:600;
+    margin-bottom:12px;
+  }
+  .section-head p{
+    color:var(--text-muted);
+    max-width:600px;
+    margin:0 auto;
+    font-size:15.5px;
+  }
+
+  .features-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:32px;
+  }
+  .layer-card{
+    border-radius:16px;
+    padding:40px 32px;
+    transition:transform 0.3s, border-color 0.3s;
+  }
+  .layer-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(34,211,238,0.25) !important;
+  }
+  .layer-card h3{
+    font-family:var(--font-display);
+    font-size:20px;
+    font-weight:600;
+    margin-bottom:12px;
+  }
+  .layer-card p{
+    color:var(--text-muted);
+    font-size:14px;
+    line-height:1.6;
+  }
+
+  /* ===== WORKFLOW ===== */
+  .flow-steps{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:24px;
+    margin-top:40px;
+  }
+  .flow-card{
+    background:rgba(15, 27, 48, 0.4);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:28px 24px;
+    position:relative;
+  }
+  .step-num{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--accent-secondary);
+    background:rgba(34,211,238,0.06);
+    padding:4px 8px;
+    border-radius:4px;
+    display:inline-block;
+    margin-bottom:18px;
+  }
+
+  /* ===== COMPARE TABLE ===== */
+  .compare-table-container{
+    border-radius:16px;
+    overflow:hidden;
+    margin-top:40px;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    text-align:left;
+    font-size:14.5px;
+  }
+  th, td{
+    padding:20px 24px;
+    border-bottom:1px solid var(--border);
+  }
+  th{
+    background:rgba(6,13,26,0.3);
+    font-family:var(--font-display);
+    font-weight:600;
+    color:var(--text-primary);
+  }
+  tr:last-child td{
+    border-bottom:none;
+  }
+  .feat-check{
+    color:var(--success);
+    font-weight:bold;
+  }
+  .feat-cross{
+    color:var(--danger);
+    font-weight:bold;
+  }
+
+  /* ===== PACKAGES ===== */
+  .packages-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:32px;
+    margin-top:48px;
+  }
+  .pkg-card{
+    background:rgba(15, 27, 48, 0.5);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:44px 36px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    transition:all 0.3s;
+  }
+  .pkg-card.premium{
+    border-color:var(--accent-primary);
+    box-shadow:0 15px 30px rgba(59,130,246,0.1);
+  }
+  .pkg-card.premium::before{
+    content:'RECOMMENDED';
+    position:absolute;
+    top:16px;right:24px;
+    font-family:var(--font-mono);
+    font-size:9.5px;
+    color:var(--accent-primary);
+    font-weight:700;
+    letter-spacing:1px;
+  }
+  .pkg-card h3{
+    font-family:var(--font-display);
+    font-size:22px;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .pkg-price{
+    font-family:var(--font-display);
+    font-size:36px;
+    font-weight:700;
+    margin:20px 0;
+    color:var(--text-primary);
+  }
+  .pkg-price span{
+    font-size:14px;
+    color:var(--text-muted);
+    font-weight:400;
+  }
+  .pkg-features{
+    margin:24px 0;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    font-size:13.5px;
+    color:var(--text-muted);
+    flex-grow:1;
+  }
+  .pkg-features li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .pkg-features li::before{
+    content:'✓';
+    color:var(--accent-secondary);
+    font-weight:bold;
+  }
+
+  /* ===== FOOTER ===== */
+  footer{
+    background:var(--bg-primary);
+    border-top:1px solid var(--border);
+    padding:80px 0 40px;
+    position:relative;
+    z-index:1;
+  }
+  .footer-grid{
+    display:grid;
+    grid-template-columns:1.5fr repeat(3, 1fr);
+    gap:48px;
+    margin-bottom:60px;
+  }
+  .footer-grid h4{
+    font-family:var(--font-display);
+    font-size:14px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    margin-bottom:20px;
+  }
+  .footer-links{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    font-size:13.5px;
+    color:var(--text-muted);
+  }
+  .footer-links a{transition:color 0.2s;}
+  .footer-links a:hover{color:var(--text-primary);}
+
+  @media(max-width:960px){
+    .features-grid, .flow-steps, .packages-grid{grid-template-columns:1fr;}
+    .hero h1{font-size:36px;}
+    .footer-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<div class="scanline"></div>
+
+<header>
+  <div class="nav-wrap">
+    <a href="index.html" class="logo"><span class="logo-mark"></span>DAY ZEROS <span>HUNTER</span></a>
+    <nav class="nav-links">
+      <a href="index.html#services">Services</a>
+      <a href="index.html#workflow">Approach</a>
+      <a href="team.html">Team</a>
+      <a href="ptaas.html" class="active">PTaaS</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    
+    <div class="header-actions">
+      <div class="session-profile" id="sessionProfile">
+        <img id="sessionAvatar" src="owner.jpeg" alt="Avatar" class="session-avatar">
+        <span id="sessionName" style="font-size:13.5px; font-weight:500;">Admin</span>
+        <div class="session-dropdown" id="sessionDropdown">
+          <a href="dashboard.html">Admin Panel</a>
+          <button id="sessionLogout">Sign Out</button>
+        </div>
+      </div>
+      
+      <a href="login.html" class="nav-cta" id="loginBtn" style="background:transparent; border:1px solid var(--border); color:var(--text-primary); margin-right:8px;">Sign In</a>
+      <a href="index.html#contact" class="nav-cta" id="reqCta">Request Assessment</a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow">Next-Gen Offensive Security</div>
+    <h1>Continuous <em>Penetration Testing</em> for Fast-Moving Product Teams</h1>
+    <p>Move from static, annual snapshots to continuous, expert-led validation. Trigger security testing directly in your code pipeline to keep pace with rapid releases.</p>
+    <div class="cta-group">
+      <a href="index.html#contact" class="btn-primary">Schedule a PTaaS Demo ➜</a>
+      <a href="#comparison" class="btn-secondary">How we differ</a>
+    </div>
+  </div>
+</section>
+
+<!-- Why PTaaS Section -->
+<section class="section-pad" style="border-top:1px solid var(--border); background:rgba(6,13,26,0.3);">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">AppSecure-Aligned Architecture</div>
+      <h2>Continuous Security vs. Snapshot Audits</h2>
+      <p>Modern applications release updates daily. Traditional yearly audits leave security blind spots for months. PTaaS ensures protection is always active.</p>
+    </div>
+    
+    <div class="features-grid">
+      <div class="layer-card">
+        <div style="color:var(--accent-secondary); margin-bottom:16px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+        <h3>Continuous Coverage</h3>
+        <p>Your application is tested continuously with every significant release, ensuring that new API endpoints, database updates, or infrastructure changes are covered.</p>
+      </div>
+
+      <div class="layer-card">
+        <div style="color:var(--accent-primary); margin-bottom:16px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Expert Hacker-Led</h3>
+        <p>We combine deep manual business logic exploration by certified offensive testers (OSCP, CEH) with AI-powered vulnerability scanners to maximize coverage.</p>
+      </div>
+
+      <div class="layer-card">
+        <div style="color:var(--warn); margin-bottom:16px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        </div>
+        <h3>DevSecOps Integrations</h3>
+        <p>Integrates directly with your Jira, GitHub, Slack or GitLab workflow. Found bugs are piped straight as issues into your developers' ticketing queue.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How PTaaS Works -->
+<section class="section-pad" style="border-top:1px solid var(--border);">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Methodology</div>
+      <h2>The On-Demand Testing Cycle</h2>
+      <p>Simple, automated scoping and continuous verification flow designed to make security assessments painless.</p>
+    </div>
+    
+    <div class="flow-steps">
+      <div class="flow-card">
+        <span class="step-num">STAGE 01</span>
+        <h4 style="margin-bottom:10px; font-family:var(--font-display);">Define &amp; Integrate</h4>
+        <p style="font-size:13.5px; color:var(--text-muted); line-height:1.5;">Map your target scope (APIs, Web Apps, Cloud envs) and connect DevSecOps hooks.</p>
+      </div>
+      <div class="flow-card">
+        <span class="step-num">STAGE 02</span>
+        <h4 style="margin-bottom:10px; font-family:var(--font-display);">Adversarial Exploitation</h4>
+        <p style="font-size:13.5px; color:var(--text-muted); line-height:1.5;">Our ethical hackers test business logic, auth bypasses, and chained exploits manually.</p>
+      </div>
+      <div class="flow-card">
+        <span class="step-num">STAGE 03</span>
+        <h4 style="margin-bottom:10px; font-family:var(--font-display);">Real-Time Reporting</h4>
+        <p style="font-size:13.5px; color:var(--text-muted); line-height:1.5;">Vulnerabilities show up directly in your ticketing system as soon as they are validated.</p>
+      </div>
+      <div class="flow-card">
+        <span class="step-num">STAGE 04</span>
+        <h4 style="margin-bottom:10px; font-family:var(--font-display);">One-Click Verification</h4>
+        <p style="font-size:13.5px; color:var(--text-muted); line-height:1.5;">Your developers apply the fix and request a re-test with one click. Verification is free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Comparison Table Section -->
+<section class="section-pad" id="comparison" style="border-top:1px solid var(--border); background:rgba(6,13,26,0.3);">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Comparison</div>
+      <h2>Traditional Pentesting vs. Day Zeros PTaaS</h2>
+      <p>How our continuous validation model compares to traditional consulting firms.</p>
+    </div>
+    
+    <div class="compare-table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Security Factor</th>
+            <th>Traditional Consultancy</th>
+            <th>Day Zeros PTaaS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Testing Frequency</strong></td>
+            <td>Once per year (Snapshot)</td>
+            <td style="color:var(--accent-secondary); font-weight:600;">Continuous &amp; On-Demand</td>
+          </tr>
+          <tr>
+            <td><strong>DevOps Integration</strong></td>
+            <td>None (Static PDF reports)</td>
+            <td style="color:var(--accent-secondary); font-weight:600;">Direct Jira / GitHub integrations</td>
+          </tr>
+          <tr>
+            <td><strong>Vulnerability Verification</strong></td>
+            <td>Manual tickets, slow verification</td>
+            <td style="color:var(--accent-secondary); font-weight:600;">One-click retests included</td>
+          </tr>
+          <tr>
+            <td><strong>Testing Speed</strong></td>
+            <td>Weeks to schedule &amp; scope</td>
+            <td style="color:var(--accent-secondary); font-weight:600;">Initiated in under 48 hours</td>
+          </tr>
+          <tr>
+            <td><strong>Retesting Cost</strong></td>
+            <td>Extra cost per re-audit</td>
+            <td style="color:var(--accent-secondary); font-weight:600;">Always Free &amp; Unlimited</td>
+          </tr>
+          <tr>
+            <td><strong>Pricing Model</strong></td>
+            <td>High, opaque project rates</td>
+            <td style="color:var(--accent-secondary); font-weight:600;">Transparent, budget-friendly packages</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing Packages Section -->
+<section class="section-pad" style="border-top:1px solid var(--border);">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Engagement Models</div>
+      <h2>Transparent, Value-Based Packages</h2>
+      <p>Pick the testing cadence that fits your development speed and regulatory needs.</p>
+    </div>
+    
+    <div class="packages-grid">
+      
+      <!-- Basic Pack -->
+      <div class="pkg-card">
+        <h3>One-Time Audit</h3>
+        <p style="color:var(--text-muted); font-size:13px;">Perfect for compliance checks or annual SOC2 audit validation.</p>
+        <div class="pkg-price">Custom <span>/ one-time</span></div>
+        <ul class="pkg-features">
+          <li>1 Target Scope (Web/API/Network)</li>
+          <li>Detailed PDF Audit Report</li>
+          <li>Hacker-Led Manual Testing</li>
+          <li>Jira &amp; Slack integrations</li>
+          <li>30-day Retesting Window included</li>
+        </ul>
+        <a href="index.html#contact" class="btn-secondary" style="text-align:center; margin-top:20px; font-size:14px; padding:10px;">Get Scoping ➜</a>
+      </div>
+
+      <!-- Growth Pack (Recommended) -->
+      <div class="pkg-card premium">
+        <h3>Growth PTaaS</h3>
+        <p style="color:var(--text-muted); font-size:13px;">Continuous security testing for fast-growing SaaS and Fintech companies.</p>
+        <div class="pkg-price">Quarterly <span>/ subscription</span></div>
+        <ul class="pkg-features">
+          <li>Up to 3 Target Scopes</li>
+          <li>Continuous vulnerability tracking</li>
+          <li>Quarterly detailed pen-test runs</li>
+          <li>Full CI/CD Pipeline integration</li>
+          <li>Unlimited retests for fixed bugs</li>
+          <li>Direct Slack access to pen-testers</li>
+        </ul>
+        <a href="index.html#contact" class="btn-primary" style="text-align:center; margin-top:20px; font-size:14px; padding:10px; background:var(--accent-secondary); border-color:var(--accent-secondary); color:var(--bg-primary);">Start Subscription ➜</a>
+      </div>
+
+      <!-- Enterprise Pack -->
+      <div class="pkg-card">
+        <h3>On-Demand PTaaS</h3>
+        <p style="color:var(--text-muted); font-size:13px;">Unlimited on-demand testing cycles matching rapid daily release velocity.</p>
+        <div class="pkg-price">Enterprise <span>/ year</span></div>
+        <ul class="pkg-features">
+          <li>Unlimited Scope (Web, API, Mobile, Cloud)</li>
+          <li>Continuous active manual testing</li>
+          <li>API endpoints automated mappings</li>
+          <li>vCISO compliance alignment advice</li>
+          <li>SLA-driven critical bug verifications</li>
+          <li>Dedicated security consultant lead</li>
+        </ul>
+        <a href="index.html#contact" class="btn-secondary" style="text-align:center; margin-top:20px; font-size:14px; padding:10px;">Contact Sales ➜</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container footer-grid">
+    
+    <!-- Branding Column -->
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:20px; display:inline-flex; align-items:center; gap:10px;"><span class="logo-mark"></span>DAY ZEROS <span>HUNTER</span></a>
+      <p style="color:var(--text-muted); font-size:14px; margin-bottom:24px; line-height:1.6; max-width:240px;">Securing internet companies with a hacker-focused approach.</p>
+      
+      <!-- Contact info -->
+      <div style="display:flex; flex-direction:column; gap:12px; font-size:13px; color:var(--text-muted);">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-secondary);"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <a href="mailto:hello@dayzeroshunter.com" style="color:var(--text-muted); hover:underline;">hello@dayzeroshunter.com</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 1: Quick Links -->
+    <div>
+      <h4>Quick Links</h4>
+      <ul class="footer-links">
+        <li><a href="index.html">About Us</a></li>
+        <li><a href="team.html">Our Team</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 2: Services -->
+    <div>
+      <h4>Services</h4>
+      <ul class="footer-links">
+        <li><a href="ptaas.html">Pen-Test as a Service</a></li>
+        <li><a href="index.html#services">Red Teaming as a Service</a></li>
+        <li><a href="index.html#services">Product Security as a Service</a></li>
+        <li><a href="index.html#services">API Penetration Testing</a></li>
+        <li><a href="index.html#services">Mobile App Pentests</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3: Use Cases -->
+    <div>
+      <h4>Use Cases</h4>
+      <ul class="footer-links">
+        <li><a href="#">Fintech Security</a></li>
+        <li><a href="#">AI &amp; LLM Security</a></li>
+        <li><a href="#">Continuous Pentest</a></li>
+        <li><a href="#">SaaS Compliance</a></li>
+        <li><a href="#">Offensive Security</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="container" style="border-top:1px solid var(--border); padding-top:30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div style="font-size:13.5px; color:var(--text-muted); font-family:var(--font-mono);">
+      © 2026 DAY ZEROS HUNTER. All rights reserved.
+    </div>
+    
+    <!-- Social Icons -->
+    <div style="display:flex; gap:20px; color:var(--text-muted);">
+      <a href="https://linkedin.com" target="_blank" style="transition:color 0.2s;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a>
+      <a href="https://twitter.com" target="_blank" style="transition:color 0.2s;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
+      <a href="https://facebook.com" target="_blank" style="transition:color 0.2s;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Session Authentication Header Toggle
+  const sessionData = localStorage.getItem('dzh_session');
+  const sessionProfile = document.getElementById('sessionProfile');
+  const sessionAvatar = document.getElementById('sessionAvatar');
+  const sessionName = document.getElementById('sessionName');
+  const loginBtn = document.getElementById('loginBtn');
+  const reqCta = document.getElementById('reqCta');
+
+  if (sessionData) {
+    const user = JSON.parse(sessionData);
+    loginBtn.style.display = 'none';
+    reqCta.style.display = 'none';
+    sessionProfile.style.display = 'flex';
+    sessionName.textContent = user.name;
+    if (user.avatar) {
+      sessionAvatar.src = user.avatar;
+    }
+  }
+
+  // Toggle user dropdown
+  sessionProfile.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const dropdown = document.getElementById('sessionDropdown');
+    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+  });
+
+  document.addEventListener('click', () => {
+    document.getElementById('sessionDropdown').style.display = 'none';
+  });
+
+  // Handle Session Logout
+  document.getElementById('sessionLogout').addEventListener('click', () => {
+    localStorage.removeItem('dzh_session');
+    window.location.reload();
+  });
+</script>
+
+</body>
+</html>

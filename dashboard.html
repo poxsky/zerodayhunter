@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — Day Zeros Hunter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-primary:#060D1A;
+    --bg-secondary:#0F1B30;
+    --bg-tertiary:#16253F;
+    --accent-primary:#3B82F6;
+    --accent-secondary:#22D3EE;
+    --text-primary:#E7ECF5;
+    --text-muted:#8593AC;
+    --border:rgba(255,255,255,0.08);
+    --success:#34D399;
+    --danger:#F87171;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg-primary);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+    padding-bottom:60px;
+  }
+
+  /* Advanced background grid & cyber dots mesh */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle, rgba(34,211,238,0.05) 1.5px, transparent 1.5px),
+      linear-gradient(rgba(59,130,246,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.02) 1px, transparent 1px);
+    background-size:32px 32px, 64px 64px, 64px 64px;
+    pointer-events:none;
+    z-index:-2;
+  }
+  
+  /* Glowing background blobs */
+  .bg-glow-1, .bg-glow-2 {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .bg-glow-1 {
+    background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+    top: -10%; left: -10%;
+    animation: floatGlow1 25s infinite alternate ease-in-out;
+  }
+  .bg-glow-2 {
+    background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+    bottom: -10%; right: -10%;
+    animation: floatGlow2 30s infinite alternate ease-in-out;
+  }
+  
+  @keyframes floatGlow1 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(120px, 90px) scale(1.15); }
+    100% { transform: translate(-60px, 160px) scale(0.9); }
+  }
+  @keyframes floatGlow2 {
+    0% { transform: translate(0, 0) scale(0.9); }
+    50% { transform: translate(-140px, -70px) scale(1.1); }
+    100% { transform: translate(90px, -110px) scale(1); }
+  }
+
+  .scanline {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0),
+      rgba(255,255,255,0) 50%,
+      rgba(34,211,238,0.008) 50%,
+      rgba(34,211,238,0.008)
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Glassmorphism card panel design system */
+  .stat-card, .table-container {
+    background: rgba(15, 27, 48, 0.65) !important;
+    backdrop-filter: blur(16px) saturate(110%);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  .container{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 32px;
+    position:relative;
+    z-index:1;
+  }
+
+  /* ===== HEADER ===== */
+  header{
+    border-bottom:1px solid var(--border);
+    background:rgba(6,13,26,0.8);
+    backdrop-filter:blur(12px);
+    margin-bottom:48px;
+  }
+  .header-wrap{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 0;
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:0.5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .logo-mark{
+    width:10px;height:10px;
+    background:var(--accent-secondary);
+    border-radius:2px;
+    box-shadow:0 0 12px var(--accent-secondary);
+  }
+  .logo span{color:var(--accent-secondary);}
+
+  .user-profile{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .user-avatar{
+    width:36px;height:36px;
+    border-radius:50%;
+    border:1px solid var(--accent-secondary);
+    object-fit:cover;
+  }
+  .logout-btn{
+    padding:8px 16px;
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-muted);
+    font-size:13px;
+    font-weight:500;
+    border-radius:6px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .logout-btn:hover{
+    border-color:var(--danger);
+    color:var(--danger);
+    background:rgba(248,113,113,0.05);
+  }
+
+  /* ===== HERO & CONTROLS ===== */
+  .dash-hero{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+    gap:20px;
+  }
+  .dash-hero h1{
+    font-family:var(--font-display);
+    font-size:32px;
+    font-weight:600;
+  }
+  .dash-hero h1 span{
+    color:var(--accent-secondary);
+  }
+  .refresh-btn{
+    padding:10px 20px;
+    background:var(--accent-primary);
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background 0.2s;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .refresh-btn:hover{
+    background:#2563EB;
+  }
+
+  .stats-strip{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:24px;
+    margin-bottom:40px;
+  }
+  .stat-card{
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:24px;
+  }
+  .stat-num{
+    font-family:var(--font-mono);
+    font-size:32px;
+    color:var(--accent-secondary);
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .stat-lbl{
+    font-size:12.5px;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+
+  /* ===== TABLE ===== */
+  .table-container{
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow-x:auto;
+    box-shadow:0 15px 30px -15px rgba(0,0,0,0.5);
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    text-align:left;
+    font-size:14px;
+  }
+  th{
+    background:var(--bg-tertiary);
+    color:var(--text-primary);
+    font-weight:600;
+    padding:16px 24px;
+    border-bottom:1px solid var(--border);
+    font-family:var(--font-display);
+  }
+  td{
+    padding:18px 24px;
+    border-bottom:1px solid var(--border);
+    color:var(--text-muted);
+    vertical-align:top;
+  }
+  tr:last-child td{
+    border-bottom:none;
+  }
+  tr:hover td{
+    background:rgba(255,255,255,0.01);
+    color:var(--text-primary);
+  }
+
+  .col-name{
+    color:var(--text-primary);
+    font-weight:600;
+  }
+  .badge-service{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--accent-secondary);
+    background:rgba(34,211,238,0.06);
+    border:1px solid rgba(34,211,238,0.15);
+    padding:3px 8px;
+    border-radius:4px;
+  }
+  .timestamp{
+    font-family:var(--font-mono);
+    font-size:12px;
+  }
+  .empty-state{
+    text-align:center;
+    padding:60px 24px;
+    color:var(--text-muted);
+  }
+  .empty-state svg{
+    margin-bottom:16px;
+    color:var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<div class="scanline"></div>
+
+<header>
+  <div class="container header-wrap">
+    <a href="index.html" class="logo"><span class="logo-mark"></span>DAY ZEROS <span>HUNTER</span></a>
+    <div class="user-profile">
+      <img id="userAvatar" src="owner.jpeg" alt="User Avatar" class="user-avatar">
+      <span id="userName" style="font-size:14px; font-weight:500;">Admin</span>
+      <button class="logout-btn" id="logoutBtn">Sign Out</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="dash-hero">
+    <div>
+      <h1>Assessment <span>Requests Log</span></h1>
+      <p style="color:var(--text-muted); margin-top:4px;">Real-time submission telemetry from the landing page contact form.</p>
+    </div>
+    <button class="refresh-btn" id="refreshBtn">
+      <!-- Sync Icon -->
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+      Refresh Feeds
+    </button>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label stat-lbl">Total Requests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statVapt">0</div>
+      <div class="stat-label stat-lbl">VAPT Requests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statSoc">0</div>
+      <div class="stat-label stat-lbl">SOC / GRC Requests</div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Client Name</th>
+          <th>Company</th>
+          <th>Email Address</th>
+          <th>Service Requested</th>
+          <th>Assessment Details / Message</th>
+          <th>Submission Date</th>
+        </tr>
+      </thead>
+      <tbody id="submissionsTableBody">
+        <!-- Submissions will load here dynamically -->
+      </tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
+      <p>No assessment requests found in the pipeline database.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Session Authentication Check
+  const sessionData = localStorage.getItem('dzh_session');
+  if (!sessionData) {
+    window.location.href = 'login.html';
+  } else {
+    const user = JSON.parse(sessionData);
+    if (user.role !== 'Admin') {
+      alert('Access Denied: Admin privileges required.');
+      window.location.href = 'index.html';
+    }
+    document.getElementById('userName').textContent = user.name;
+    if (user.avatar) {
+      document.getElementById('userAvatar').src = user.avatar;
+    } else {
+      // Fallback standard avatar if none
+      document.getElementById('userAvatar').src = 'owner.jpeg';
+    }
+  }
+
+  // Handle Logout
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('dzh_session');
+    window.location.href = 'index.html';
+  });
+
+  // Fetch Submissions from Backend
+  async function fetchSubmissions() {
+    try {
+      const response = await fetch('/api/submissions');
+      if (!response.ok) throw new Error('Failed to fetch data');
+      const data = await response.json();
+      renderSubmissions(data);
+    } catch (err) {
+      console.error('Error fetching submissions:', err);
+      // Mock render if backend fails/fallback
+      renderSubmissions([]);
+    }
+  }
+
+  function renderSubmissions(data) {
+    const tbody = document.getElementById('submissionsTableBody');
+    const emptyState = document.getElementById('emptyState');
+    tbody.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      emptyState.style.display = 'block';
+      updateStats([]);
+      return;
+    }
+
+    emptyState.style.display = 'none';
+
+    data.forEach(sub => {
+      const row = document.createElement('tr');
+      
+      const formattedDate = new Date(sub.timestamp).toLocaleString();
+      
+      row.innerHTML = `
+        <td class="col-name">${escapeHtml(sub.name)}</td>
+        <td>${escapeHtml(sub.company)}</td>
+        <td><a href="mailto:${escapeHtml(sub.email)}" style="color:var(--accent-primary); hover:underline;">${escapeHtml(sub.email)}</a></td>
+        <td><span class="badge-service">${escapeHtml(sub.service)}</span></td>
+        <td style="max-width:320px; white-space:pre-wrap;">${escapeHtml(sub.message)}</td>
+        <td class="timestamp">${formattedDate}</td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    updateStats(data);
+  }
+
+  function updateStats(data) {
+    document.getElementById('statTotal').textContent = data.length;
+    
+    const vapt = data.filter(s => s.service === 'VAPT' || s.service.toLowerCase().includes('vapt')).length;
+    const socGrc = data.filter(s => s.service === 'SOC Monitoring' || s.service === 'GRC & Compliance' || s.service.toLowerCase().includes('soc') || s.service.toLowerCase().includes('grc')).length;
+    
+    document.getElementById('statVapt').textContent = vapt;
+    document.getElementById('statSoc').textContent = socGrc;
+  }
+
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+  }
+
+  // Bind refresh
+  document.getElementById('refreshBtn').addEventListener('click', fetchSubmissions);
+
+  // Initial load
+  fetchSubmissions();
+</script>
+
+</body>
+</html>

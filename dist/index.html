@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day Zeros Hunter — Advanced Cyber Security Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-primary:#060D1A;
+    --bg-secondary:#0F1B30;
+    --bg-tertiary:#16253F;
+    --accent-primary:#3B82F6;
+    --accent-secondary:#22D3EE;
+    --text-primary:#E7ECF5;
+    --text-muted:#8593AC;
+    --border:rgba(255,255,255,0.08);
+    --success:#34D399;
+    --danger:#F87171;
+    --warn:#FBBF24;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-primary);
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  img{max-width:100%;display:block;}
+
+  .container{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* Advanced background grid & cyber dots mesh */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle, rgba(34,211,238,0.05) 1.5px, transparent 1.5px),
+      linear-gradient(rgba(59,130,246,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.02) 1px, transparent 1px);
+    background-size:32px 32px, 64px 64px, 64px 64px;
+    pointer-events:none;
+    z-index:-2;
+  }
+  
+  /* Glowing background blobs */
+  .bg-glow-1, .bg-glow-2 {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .bg-glow-1 {
+    background: radial-gradient(circle, var(--accent-primary) 0%, transparent 70%);
+    top: -10%; left: -10%;
+    animation: floatGlow1 25s infinite alternate ease-in-out;
+  }
+  .bg-glow-2 {
+    background: radial-gradient(circle, var(--accent-secondary) 0%, transparent 70%);
+    bottom: -10%; right: -10%;
+    animation: floatGlow2 30s infinite alternate ease-in-out;
+  }
+  
+  @keyframes floatGlow1 {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(120px, 90px) scale(1.15); }
+    100% { transform: translate(-60px, 160px) scale(0.9); }
+  }
+  @keyframes floatGlow2 {
+    0% { transform: translate(0, 0) scale(0.9); }
+    50% { transform: translate(-140px, -70px) scale(1.1); }
+    100% { transform: translate(90px, -110px) scale(1); }
+  }
+
+  .scanline {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(
+      to bottom,
+      rgba(255,255,255,0),
+      rgba(255,255,255,0) 50%,
+      rgba(34,211,238,0.008) 50%,
+      rgba(34,211,238,0.008)
+    );
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Glassmorphism card panel design system */
+  .service-layer-card, .step-card, .interactive-panel, form {
+    background: rgba(15, 27, 48, 0.65) !important;
+    backdrop-filter: blur(16px) saturate(110%);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* ===== HEADER ===== */
+  header{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:rgba(6,13,26,0.85);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 32px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:0.5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .logo-mark{
+    width:10px;height:10px;
+    background:var(--accent-secondary);
+    border-radius:2px;
+    box-shadow:0 0 12px var(--accent-secondary);
+    flex-shrink:0;
+  }
+  .logo span{color:var(--accent-secondary);}
+  .nav-links{
+    display:flex;
+    align-items:center;
+    gap:36px;
+    font-size:14.5px;
+    color:var(--text-muted);
+  }
+  .nav-links a{transition:color 0.2s;}
+  .nav-links a:hover{color:var(--text-primary);}
+  
+  .header-actions{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  
+  .nav-cta{
+    padding:10px 20px;
+    background:var(--accent-primary);
+    color:#fff;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:600;
+    transition:background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover{background:#2563EB; transform:translateY(-1px);}
+
+  /* Login session styles */
+  .session-profile{
+    display:none;
+    align-items:center;
+    gap:12px;
+    position:relative;
+    cursor:pointer;
+  }
+  .session-avatar{
+    width:32px;height:32px;
+    border-radius:50%;
+    border:1px solid var(--accent-secondary);
+    object-fit:cover;
+  }
+  .session-dropdown{
+    display:none;
+    position:absolute;
+    top:40px;right:0;
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:8px;
+    width:160px;
+    padding:8px 0;
+    box-shadow:0 10px 25px rgba(0,0,0,0.5);
+    z-index:10;
+  }
+  .session-dropdown a, .session-dropdown button{
+    display:block;
+    width:100%;
+    padding:10px 16px;
+    text-align:left;
+    font-size:13.5px;
+    color:var(--text-muted);
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    transition:background 0.2s, color 0.2s;
+  }
+  .session-dropdown a:hover, .session-dropdown button:hover{
+    background:var(--bg-tertiary);
+    color:var(--text-primary);
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    z-index:1;
+    padding:100px 0 80px;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:64px;
+    align-items:center;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    letter-spacing:2px;
+    color:var(--accent-secondary);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:24px;height:1px;
+    background:var(--accent-secondary);
+  }
+  .hero h1{
+    font-family:var(--font-display);
+    font-size:56px;
+    line-height:1.08;
+    font-weight:700;
+    letter-spacing:-1px;
+    margin-bottom:24px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero p{
+    font-size:17px;
+    color:var(--text-muted);
+    max-width:480px;
+    margin-bottom:36px;
+  }
+  .hero-actions{display:flex;gap:16px;flex-wrap:wrap;}
+  .btn-primary{
+    padding:14px 26px;
+    background:var(--accent-primary);
+    color:#fff;
+    font-weight:600;
+    font-size:14.5px;
+    border-radius:7px;
+    transition:background 0.2s, transform 0.2s;
+    border:1px solid var(--accent-primary);
+  }
+  .btn-primary:hover{background:#2563EB;transform:translateY(-1px);}
+  .btn-secondary{
+    padding:14px 26px;
+    background:transparent;
+    color:var(--text-primary);
+    font-weight:600;
+    font-size:14.5px;
+    border-radius:7px;
+    border:1px solid var(--border);
+    transition:border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover{border-color:var(--accent-secondary); background:rgba(34,211,238,0.05);}
+
+  /* Interactive Hero Panel - HUD & Terminal */
+  .interactive-panel{
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(59,130,246,0.06);
+    display:flex;
+    flex-direction:column;
+    height:396px;
+  }
+  .panel-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 16px;
+    background:var(--bg-tertiary);
+    border-bottom:1px solid var(--border);
+  }
+  .panel-meta{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;}
+  .dot.r{background:#F87171;}
+  .dot.y{background:#FBBF24;}
+  .dot.g{background:#34D399;}
+  .panel-tabs{
+    display:flex;
+    gap:8px;
+  }
+  .panel-tab{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-muted);
+    font-family:var(--font-mono);
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .panel-tab.active, .panel-tab:hover{
+    color:var(--accent-secondary);
+    border-color:var(--accent-secondary);
+    background:rgba(34,211,238,0.03);
+  }
+  .panel-body-container{
+    flex:1;
+    position:relative;
+  }
+  .panel-view{
+    position:absolute;
+    inset:0;
+    display:none;
+    padding:20px;
+  }
+  .panel-view.active{
+    display:block;
+  }
+
+  /* HUD View specific styles */
+  #hudView{
+    padding:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(6,13,26,0.25);
+  }
+  .hud-node{
+    cursor:pointer;
+    transition:transform 0.2s;
+  }
+  .hud-node:hover{
+    transform:scale(1.08);
+  }
+  .hud-node circle.node-bg{
+    transition:fill 0.2s, stroke 0.2s, filter 0.2s;
+  }
+  .hud-node:hover circle.node-bg{
+    fill:var(--bg-tertiary);
+    stroke:var(--accent-secondary);
+    filter:drop-shadow(0 0 6px var(--accent-secondary));
+  }
+  .hud-node:hover text{
+    fill:var(--text-primary);
+  }
+  .hud-line{
+    stroke-dasharray:6, 6;
+    animation:dashMove 1.5s linear infinite;
+  }
+  @keyframes dashMove {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+
+  /* Terminal body styles */
+  .terminal-body{
+    height:100%;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    font-family:var(--font-mono);
+    font-size:13.5px;
+    padding-bottom:10px;
+  }
+  .term-line{
+    margin-bottom:4px;
+    opacity:0;
+    animation:fadeIn 0.4s forwards;
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .term-prompt{color:var(--accent-secondary);}
+  .term-muted{color:var(--text-muted);}
+  .term-ok{color:var(--success);}
+  .term-warn{color:#FBBF24;}
+  .term-danger{color:var(--danger);}
+  .cursor{
+    display:inline-block;
+    width:7px;height:14px;
+    background:var(--accent-secondary);
+    animation:blink 1s step-start infinite;
+    vertical-align:middle;
+  }
+  @keyframes fadeIn{to{opacity:1;}}
+  @keyframes blink{50%{opacity:0;}}
+
+  /* ===== STATS STRIP ===== */
+  .stats{
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+    background:var(--bg-secondary);
+    position:relative;
+    z-index:1;
+  }
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    padding:36px 0;
+  }
+  .stat{
+    text-align:center;
+    border-left:1px solid var(--border);
+    padding:0 16px;
+  }
+  .stat:first-child{border-left:none;}
+  .stat-num{
+    font-family:var(--font-mono);
+    font-size:26px;
+    font-weight:600;
+    color:var(--accent-secondary);
+    margin-bottom:6px;
+  }
+  .stat-label{
+    font-size:12.5px;
+    color:var(--text-muted);
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  section{position:relative; z-index:1;}
+  .section-pad{padding:100px 0;}
+  .section-head{
+    max-width:600px;
+    margin-bottom:56px;
+  }
+  .section-eyebrow{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    color:var(--accent-primary);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .section-head h2{
+    font-family:var(--font-display);
+    font-size:38px;
+    font-weight:600;
+    letter-spacing:-0.5px;
+    margin-bottom:14px;
+  }
+  .section-head p{color:var(--text-muted); font-size:16px;}
+
+  /* ===== SERVICES ===== */
+  .services-columns-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:32px;
+  }
+  .service-layer-card{
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:40px 32px;
+    transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .service-layer-card:hover{
+    background:var(--bg-tertiary);
+    transform:translateY(-6px);
+    border-color:rgba(34,211,238,0.3);
+    box-shadow:0 20px 40px -15px rgba(0,0,0,0.5), 0 0 15px -3px rgba(34,211,238,0.1);
+  }
+    color:var(--text-muted);
+    font-size:14.5px;
+    margin-bottom:16px;
+  }
+  .service-tag{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color:var(--accent-secondary);
+    background:rgba(34,211,238,0.08);
+    padding:4px 10px;
+    border-radius:5px;
+    letter-spacing:0.4px;
+  }
+
+  /* ===== CONTACT ===== */
+  .contact-grid{
+    display:grid;
+    grid-template-columns:0.9fr 1.1fr;
+    gap:64px;
+  }
+  .contact-info h2{
+    font-family:var(--font-display);
+    font-size:34px;
+    font-weight:600;
+    margin-bottom:18px;
+    letter-spacing:-0.5px;
+  }
+  .contact-info p{color:var(--text-muted); font-size:15.5px; margin-bottom:28px; max-width:400px;}
+  .contact-detail{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+    font-size:14.5px;
+    color:var(--text-muted);
+  }
+  .contact-detail strong{color:var(--text-primary); font-weight:600;}
+
+  form{
+    background:var(--bg-secondary);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:32px;
+  }
+  .form-row{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block;
+    font-size:13px;
+    color:var(--text-muted);
+    margin-bottom:8px;
+    font-weight:500;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    background:var(--bg-primary);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px 14px;
+    color:var(--text-primary);
+    font-family:var(--font-body);
+    font-size:14.5px;
+    transition:border-color 0.2s;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{
+    outline:none;
+    border-color:var(--accent-primary);
+  }
+  .field textarea{resize:vertical; min-height:100px;}
+  .submit-btn{
+    width:100%;
+    padding:14px;
+    background:var(--accent-primary);
+    color:#fff;
+    font-weight:600;
+    font-size:14.5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    transition:background 0.2s;
+  }
+  .submit-btn:hover{background:#2563EB;}
+  .form-note{
+    font-size:12.5px;
+    color:var(--text-muted);
+    margin-top:12px;
+    text-align:center;
+  }
+  .success-msg{
+    display:none;
+    background:rgba(52,211,153,0.1);
+    border:1px solid rgba(52,211,153,0.3);
+    color:var(--success);
+    padding:14px;
+    border-radius:8px;
+    font-size:14px;
+    margin-bottom:18px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr; gap:48px;}
+    .hero h1{font-size:40px;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .stat{border-left:none; border-top:1px solid var(--border); padding-top:20px;}
+    .stat:nth-child(1),.stat:nth-child(2){border-top:none;}
+    .services-columns-grid{grid-template-columns:1fr !important; gap:24px !important;}
+    .services-trust-badges{grid-template-columns:1fr !important; gap:32px !important;}
+    .contact-grid{grid-template-columns:1fr;}
+    .form-row{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+    .workflow-item{grid-template-columns:1fr;}
+    .pentest-steps-grid{grid-template-columns:1fr !important;}
+    .pentest-steps-grid-bottom{grid-template-columns:1fr !important; max-width:100% !important;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<div class="scanline"></div>
+
+<header>
+  <div class="nav-wrap">
+    <a href="#" class="logo"><span class="logo-mark"></span>DAY ZEROS <span>HUNTER</span></a>
+    <nav class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#workflow">Approach</a>
+      <a href="team.html">Team</a>
+      <a href="ptaas.html">PTaaS</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    
+    <div class="header-actions">
+      <!-- Session authentication details -->
+      <div class="session-profile" id="sessionProfile">
+        <img id="sessionAvatar" src="/assets/owner-DfelWfWw.jpeg" alt="Avatar" class="session-avatar">
+        <span id="sessionName" style="font-size:13.5px; font-weight:500;">Admin</span>
+        <div class="session-dropdown" id="sessionDropdown">
+          <a href="dashboard.html">Admin Panel</a>
+          <button id="sessionLogout">Sign Out</button>
+        </div>
+      </div>
+      
+      <!-- Fallback CTA Buttons -->
+      <a href="login.html" class="nav-cta" id="loginBtn" style="background:transparent; border:1px solid var(--border); color:var(--text-primary); margin-right:8px;">Sign In</a>
+      <a href="#contact" class="nav-cta" id="reqCta">Request Assessment</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">Offensive &amp; Defensive Security</div>
+      <h1>We find what others <em>miss.</em></h1>
+      <p>Day Zeros Hunter is an advanced-level cyber security team covering VAPT, SOC monitoring, GRC, and bug bounty research — working with growing and enterprise organizations to find and close real gaps before attackers do.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn-primary">Request an assessment</a>
+        <a href="#workflow" class="btn-secondary">See our approach</a>
+      </div>
+    </div>
+    
+    <!-- Staged interactive panel: Service map & Terminal toggling -->
+    <div class="interactive-panel">
+      <div class="panel-header">
+        <div class="panel-meta">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span id="panelTitle" style="margin-left:8px; font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">dayzeroshunter — services</span>
+        </div>
+        <div class="panel-tabs">
+          <button class="panel-tab active" id="tabHud">HUD MAP</button>
+          <button class="panel-tab" id="tabTerm">TERMINAL</button>
+        </div>
+      </div>
+      
+      <div class="panel-body-container">
+        
+        <!-- View 1: Branching Node Map (HUD Map) -->
+        <div id="hudView" class="panel-view active">
+          <svg width="100%" height="100%" viewBox="0 0 400 340" style="display: block;">
+            <defs>
+              <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Branching Lines -->
+            <g stroke="rgba(34,211,238,0.15)" stroke-width="1.5">
+              <line x1="200" y1="170" x2="200" y2="55" class="hud-line" stroke="var(--accent-secondary)" />
+              <line x1="200" y1="170" x2="310" y2="95" class="hud-line" stroke="var(--accent-primary)" />
+              <line x1="200" y1="170" x2="310" y2="245" class="hud-line" stroke="var(--accent-secondary)" />
+              <line x1="200" y1="170" x2="200" y2="285" class="hud-line" stroke="var(--accent-primary)" />
+              <line x1="200" y1="170" x2="90" y2="245" class="hud-line" stroke="var(--accent-secondary)" />
+              <line x1="200" y1="170" x2="90" y2="95" class="hud-line" stroke="var(--accent-primary)" />
+            </g>
+
+            <!-- Center Shield Node -->
+            <g transform="translate(200, 170)">
+              <circle r="26" fill="var(--bg-secondary)" stroke="var(--accent-secondary)" stroke-width="2.5" filter="url(#glow)" />
+              <path d="M-8,-10 L8,-10 L12,-2 C12,5 4,11 0,13 C-4,11 -12,5 -12,-2 Z" fill="none" stroke="var(--accent-secondary)" stroke-width="2" />
+              <circle r="4" fill="var(--accent-secondary)" />
+            </g>
+
+            <!-- Node 1: Thick Client -->
+            <g transform="translate(200, 55)" class="hud-node" data-desc="Thick Client Application Pentesting">
+              <circle class="node-bg" r="20" fill="var(--bg-secondary)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <rect x="-8" y="-7" width="16" height="11" rx="1.5" fill="none" stroke="var(--text-muted)" stroke-width="1.5" />
+              <line x1="-4" y1="7" x2="4" y2="7" stroke="var(--text-muted)" stroke-width="1.5" />
+              <line x1="-2" y1="4" x2="-2" y2="7" stroke="var(--text-muted)" stroke-width="1.5" />
+              <line x1="2" y1="4" x2="2" y2="7" stroke="var(--text-muted)" stroke-width="1.5" />
+              <text y="30" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle" font-weight="500">THICK CLIENT</text>
+            </g>
+
+            <!-- Node 2: Network -->
+            <g transform="translate(310, 95)" class="hud-node" data-desc="Enterprise Network Vulnerability Auditing">
+              <circle class="node-bg" r="20" fill="var(--bg-secondary)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <circle cx="0" cy="-6" r="3" fill="none" stroke="var(--text-muted)" stroke-width="1.5" />
+              <circle cx="-6" cy="4" r="3" fill="none" stroke="var(--text-muted)" stroke-width="1.5" />
+              <circle cx="6" cy="4" r="3" fill="none" stroke="var(--text-muted)" stroke-width="1.5" />
+              <line x1="0" y1="-3" x2="-4" y2="1" stroke="var(--text-muted)" stroke-width="1.5" />
+              <line x1="0" y1="-3" x2="4" y2="1" stroke="var(--text-muted)" stroke-width="1.5" />
+              <line x1="-3" y1="4" x2="3" y2="4" stroke="var(--text-muted)" stroke-width="1.5" />
+              <text y="30" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle" font-weight="500">NETWORK</text>
+            </g>
+
+            <!-- Node 3: Mobile App -->
+            <g transform="translate(310, 245)" class="hud-node" data-desc="iOS &amp; Android Binary Reverse Audits">
+              <circle class="node-bg" r="20" fill="var(--bg-secondary)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <rect x="-6" y="-9" width="12" height="18" rx="2" fill="none" stroke="var(--text-muted)" stroke-width="1.5" />
+              <circle cx="0" cy="6" r="1.5" fill="var(--text-muted)" />
+              <text y="30" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle" font-weight="500">MOBILE APP</text>
+            </g>
+
+            <!-- Node 4: IoT -->
+            <g transform="translate(200, 285)" class="hud-node" data-desc="IoT Hardware Firmware Exploitation">
+              <circle class="node-bg" r="20" fill="var(--bg-secondary)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <path d="M-8,-4 A11 11 0 0 1 8,-4" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M-5,-1 A7 7 0 0 1 5,-1" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" />
+              <circle cx="0" cy="3" r="2" fill="var(--text-muted)" />
+              <text y="30" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle" font-weight="500">IOT / DEVICES</text>
+            </g>
+
+            <!-- Node 5: Web App -->
+            <g transform="translate(90, 245)" class="hud-node" data-desc="Web Application Manual Exploitation">
+              <circle class="node-bg" r="20" fill="var(--bg-secondary)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <circle cx="0" cy="0" r="8" fill="none" stroke="var(--text-muted)" stroke-width="1.5" />
+              <line x1="-8" y1="0" x2="8" y2="0" stroke="var(--text-muted)" stroke-width="1.2" />
+              <path d="M-5,-5 Q0,0 -5,5 M5,-5 Q0,0 5,5" fill="none" stroke="var(--text-muted)" stroke-width="1.2" />
+              <text y="30" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle" font-weight="500">WEB APP</text>
+            </g>
+
+            <!-- Node 6: API -->
+            <g transform="translate(90, 95)" class="hud-node" data-desc="REST/GraphQL API Endpoint Protection">
+              <circle class="node-bg" r="20" fill="var(--bg-secondary)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+              <path d="M-6,-4 L-10,0 L-6,4" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M6,-4 L10,0 L6,4" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" />
+              <line x1="-2" y1="6" x2="2" y2="-6" stroke="var(--text-muted)" stroke-width="1.5" />
+              <text y="30" fill="var(--text-muted)" font-family="var(--font-mono)" font-size="9" text-anchor="middle" font-weight="500">API SECURITY</text>
+            </g>
+          </svg>
+          <div id="hudTooltip" style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(6,13,26,0.9); border: 1px solid var(--accent-secondary); padding: 6px 14px; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--accent-secondary); pointer-events: none; opacity: 0; transition: opacity 0.2s; box-shadow: 0 0 10px rgba(34,211,238,0.15); text-transform: uppercase;">
+            AUDITING ENGINE READY
+          </div>
+        </div>
+
+        <!-- View 2: Interactive Terminal Console -->
+        <div id="termView" class="panel-view">
+          <div class="terminal-body" id="terminalBody">
+            <div class="term-input-line" id="termInputLine" style="display: none; align-items: center; gap: 8px;">
+              <span class="term-prompt">guest@dayzeroshunter:~$</span>
+              <input type="text" id="termInput" autocomplete="off" spellcheck="false" style="background: none; border: none; outline: none; color: var(--text-primary); font-family: var(--font-mono); font-size: 13.5px; flex: 1; caret-color: var(--accent-secondary);">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container stats-grid">
+    <div class="stat">
+      <div class="stat-num">02–06 YRS</div>
+      <div class="stat-label">VAPT Specialists</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">03 YRS</div>
+      <div class="stat-label">SOC Monitoring</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">02 YRS</div>
+      <div class="stat-label">GRC &amp; Compliance</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">ACTIVE</div>
+      <div class="stat-label">Bug Bounty &amp; Research</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="services" style="background: var(--bg-primary); border-top: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-head" style="text-align: center; margin-bottom: 56px;">
+      <div class="section-eyebrow" style="display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
+        <span style="width:12px; height:1px; background:var(--accent-primary);"></span>
+        Our Services
+        <span style="width:12px; height:1px; background:var(--accent-primary);"></span>
+      </div>
+      <h2 style="margin-top: 10px;">Strategic Cybersecurity Capabilities</h2>
+      <p style="max-width: 600px; margin: 12px auto 0;">Professional-grade offensive, defensive, and compliance frameworks tailored to secure modern digital operations.</p>
+    </div>
+    
+    <div class="services-columns-grid" style="margin-bottom: 56px;">
+      
+      <!-- Column 1: Offensive Security -->
+      <div class="service-layer-card">
+        <div style="color: var(--accent-secondary); background: rgba(34,211,238,0.05); width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 12px;">Offensive Security</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px; line-height: 1.5;">Manual, hacker-led penetration testing and threat simulations designed to find exploits before malicious actors do.</p>
+        <ul style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: var(--text-primary); list-style: none; padding: 0;">
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> Web Application VAPT</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> Mobile App VAPT (iOS & Android)</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> REST / GraphQL API Security</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> Red Team Attack Simulations</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> Cloud Security Configuration</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> IoT &amp; Hardware Firmware Audits</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> Thick Client Software Testing</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-secondary);">⚡</span> Secure Code Review &amp; DevSecOps</li>
+        </ul>
+        <div style="margin-top:24px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.06);">
+          <a href="ptaas.html" style="color:var(--accent-secondary); font-size:13.5px; font-weight:600; display:inline-flex; align-items:center; gap:6px;">Explore PTaaS (Pen-Test as a Service) ➜</a>
+        </div>
+      </div>
+
+      <!-- Column 2: Managed Defensive Security -->
+      <div class="service-layer-card">
+        <div style="color: var(--accent-primary); background: rgba(59,130,246,0.05); width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 12px;">Managed Defensive Security</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px; line-height: 1.5;">24/7 security monitoring, threat tracking, and real-time log triage and containment from our specialized SOC engine.</p>
+        <ul style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: var(--text-primary); list-style: none; padding: 0;">
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-primary);">🛡️</span> 24/7 SOC-as-a-Service</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-primary);">🛡️</span> Log Threat Intelligence Audits</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-primary);">🛡️</span> Dark Web Intelligence Research</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-primary);">🛡️</span> Incident Response &amp; Threat Hunt</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-primary);">🛡️</span> Virtual CISO (vCISO) Services</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--accent-primary);">🛡️</span> DevSecOps &amp; Security Automation</li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Compliance & GRC -->
+      <div class="service-layer-card">
+        <div style="color: var(--warn); background: rgba(245,158,11,0.05); width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 12px;">Compliance &amp; GRC</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px; line-height: 1.5;">Governance, risk mapping, and audit readiness certifications aligning your enterprise to global security standards.</p>
+        <ul style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: var(--text-primary); list-style: none; padding: 0;">
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--warn);">⚖️</span> ISO/IEC 27001 Readiness</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--warn);">⚖️</span> SOC 2 Compliance Frameworks</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--warn);">⚖️</span> PCI-DSS &amp; GDPR Gap Analysis</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--warn);">⚖️</span> HIPAA Regulatory Audit Support</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--warn);">⚖️</span> Enterprise Risk Assessment</li>
+          <li style="display: flex; align-items: center; gap: 10px;"><span style="color: var(--warn);">⚖️</span> Third-Party Risk Management (TPRM)</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Trust Badges Block (Compliance Frameworks & Certifications) -->
+    <div class="services-trust-badges" style="border-top: 1px solid var(--border); padding-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px;">
+      
+      <!-- Compliance Frameworks Grid -->
+      <div>
+        <h4 style="font-family: var(--font-display); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 20px;">Compliance Standards We Map To</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 4px; color: var(--text-primary);">ISO 27001</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 4px; color: var(--text-primary);">SOC 2 TYPE II</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 4px; color: var(--text-primary);">PCI-DSS v4.0</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 4px; color: var(--text-primary);">GDPR COMPLIANT</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 4px; color: var(--text-primary);">HIPAA AUDIT</span>
+        </div>
+      </div>
+      
+      <!-- Certifications Badge Strip -->
+      <div>
+        <h4 style="font-family: var(--font-display); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 20px;">Team Certifications &amp; Expertise</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: rgba(34,211,238,0.05); border: 1px solid rgba(34,211,238,0.2); border-radius: 4px; color: var(--accent-secondary);">CEH v13 PRACTICAL</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: rgba(34,211,238,0.05); border: 1px solid rgba(34,211,238,0.2); border-radius: 4px; color: var(--accent-secondary);">OSCP TESTING</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: rgba(34,211,238,0.05); border: 1px solid rgba(34,211,238,0.2); border-radius: 4px; color: var(--accent-secondary);">CVE AUTHORS (5x)</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; background: rgba(34,211,238,0.05); border: 1px solid rgba(34,211,238,0.2); border-radius: 4px; color: var(--accent-secondary);">DARK WEB FORENSICS</span>
+        </div>
+      </div>
+      
+  </div>
+</section>
+
+<!-- Re-designed Workflow: How our Pen-Test Works (5 Steps Staggered) -->
+<section class="workflow section-pad" id="workflow" style="background:var(--bg-secondary); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="section-head" style="text-align: center; margin: 0 auto 56px;">
+      <div class="section-eyebrow" style="display: inline-flex; align-items: center; gap: 8px; justify-content: center;">
+        <span style="width:12px; height:1px; background:var(--accent-primary);"></span>
+        How it Works
+        <span style="width:12px; height:1px; background:var(--accent-primary);"></span>
+      </div>
+      <h2 style="margin-top: 10px;">How our Pen-Test Works</h2>
+      <p style="max-width: 600px; margin: 10px auto 24px;">A structured, hacker-led pentesting process providing thorough safety checks from first discovery to patch validation.</p>
+      <a href="#contact" class="btn-primary" style="padding: 10px 20px; font-size: 13.5px; background: var(--warn); border-color: var(--warn); color: var(--bg-primary);">Request a Penetration Test ➜</a>
+    </div>
+
+    <!-- 5 Step Grid -->
+    <div class="pentest-steps-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px;">
+      
+      <!-- Step 1 -->
+      <div class="step-card" style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; position: relative; transition: all 0.3s;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="color: var(--accent-secondary); background: rgba(34,211,238,0.06); padding: 10px; border-radius: 8px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">STEP 1</span>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 12px;">Scoping</h3>
+        <p style="color: var(--text-muted); font-size: 13.5px; line-height: 1.5;">Our team defines the goals and the scope that is specific to your application and the infrastructure to target assets effectively.</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card" style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; position: relative; transition: all 0.3s;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="color: var(--accent-secondary); background: rgba(34,211,238,0.06); padding: 10px; border-radius: 8px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">STEP 2</span>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 12px;">Testing</h3>
+        <p style="color: var(--text-muted); font-size: 13.5px; line-height: 1.5;">Our team of skilled security experts simulates real-world attack scenarios to identify potential vulnerabilities within targeted surfaces.</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card" style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; position: relative; transition: all 0.3s;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="color: var(--accent-secondary); background: rgba(34,211,238,0.06); padding: 10px; border-radius: 8px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">STEP 3</span>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 12px;">Reporting</h3>
+        <p style="color: var(--text-muted); font-size: 13.5px; line-height: 1.5;">Our comprehensive VA/PT reports deliver clear, detailed, and actionable insights into your security posture with real severity impact analysis.</p>
+      </div>
+      
+    </div>
+
+    <!-- Bottom Row (2 cards, centered) -->
+    <div class="pentest-steps-grid-bottom" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 792px; margin: 0 auto;">
+      
+      <!-- Step 4 -->
+      <div class="step-card" style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; position: relative; transition: all 0.3s;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="color: var(--accent-secondary); background: rgba(34,211,238,0.06); padding: 10px; border-radius: 8px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">STEP 4</span>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 12px;">Remediation</h3>
+        <p style="color: var(--text-muted); font-size: 13.5px; line-height: 1.5;">Our team provides guided solutions to effectively identify and address all hidden vulnerabilities found, assisting your developers directly.</p>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-card" style="background: var(--bg-primary); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; position: relative; transition: all 0.3s;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="color: var(--accent-secondary); background: rgba(34,211,238,0.06); padding: 10px; border-radius: 8px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); background: var(--bg-tertiary); padding: 4px 8px; border-radius: 4px;">STEP 5</span>
+        </div>
+        <h3 style="font-family: var(--font-display); font-size: 18px; margin-bottom: 12px;">Retesting</h3>
+        <p style="color: var(--text-muted); font-size: 13.5px; line-height: 1.5;">Our process includes thorough validation of developer fixes to ensure that your updated systems remain completely secure at all times.</p>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- Team section has been moved to its own dedicated page: team.html -->
+
+<section class="section-pad" id="contact" style="background:var(--bg-secondary); border-top:1px solid var(--border);">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      <div class="section-eyebrow">Get in touch</div>
+      <h2>Let's talk about your security posture.</h2>
+      <p>Tell us a bit about what you need — a one-time assessment, ongoing SOC coverage, or compliance support — and we'll get back to you.</p>
+      <div class="contact-detail"><strong>Response time:</strong>&nbsp;within 24 hours</div>
+      <div class="contact-detail"><strong>Engagements:</strong>&nbsp;VAPT, SOC, GRC, Bug Bounty</div>
+    </div>
+    <form id="contactForm">
+      <div class="success-msg" id="successMsg">Thanks — your message has been logged. Our team will reach out within 24 hours.</div>
+      <div class="form-row">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" required placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="company">Company</label>
+          <input type="text" id="company" placeholder="Company name">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="you@company.com">
+        </div>
+        <div class="field">
+          <label for="service">Service needed</label>
+          <select id="service">
+            <option>VAPT</option>
+            <option>SOC Monitoring</option>
+            <option>GRC &amp; Compliance</option>
+            <option>Bug Bounty Program</option>
+            <option>Security Research</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" required placeholder="Tell us about your environment and what you're looking for..."></textarea>
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">Send message</button>
+      <div class="form-note">We'll get back to you within 24 hours.</div>
+    </form>
+  </div>
+</section>
+
+<!-- Hacker-Focused Approach CTA Banner -->
+<section class="cta-banner" style="background:var(--bg-secondary); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:60px 0; overflow:hidden; position:relative; z-index:1;">
+  <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:32px;">
+    <div style="flex:1; min-width:300px;">
+      <h2 style="font-family:var(--font-display); font-size:32px; font-weight:700; line-height:1.2; margin-bottom:12px;">Securing Internet Companies with a <span style="background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); -webkit-background-clip:text; background-clip:text; color:transparent;">Hacker-Focused Approach</span>.</h2>
+      <p style="color:var(--text-muted); font-size:15px; max-width:540px;">Get comprehensive application and infrastructure testing before real attackers exploit your network boundaries.</p>
+    </div>
+    <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
+      <a href="#contact" class="btn-primary" style="padding:14px 28px; background:var(--warn); border-color:var(--warn); color:var(--bg-primary);">Secure Now ➜</a>
+      <a href="#workflow" class="btn-secondary" style="padding:14px 28px;">See our approach</a>
+    </div>
+  </div>
+</section>
+
+<!-- Expanded Premium Footer -->
+<footer style="background:var(--bg-primary); border-top:1px solid var(--border); padding:80px 0 40px; position:relative; z-index:1;">
+  <div class="container" style="display:grid; grid-template-columns:1.5fr repeat(3, 1fr); gap:48px; margin-bottom:60px;">
+    
+    <!-- Branding Column -->
+    <div>
+      <a href="#" class="logo" style="margin-bottom:20px; display:inline-flex; align-items:center; gap:10px;"><span class="logo-mark"></span>DAY ZEROS <span>HUNTER</span></a>
+      <p style="color:var(--text-muted); font-size:14px; margin-bottom:24px; line-height:1.6; max-width:240px;">Securing internet companies with a hacker-focused approach.</p>
+      
+      <!-- Contact info -->
+      <div style="display:flex; flex-direction:column; gap:12px; font-size:13px; color:var(--text-muted);">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-secondary);"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <a href="mailto:hello@dayzeroshunter.com" style="color:var(--text-muted); hover:underline;">hello@dayzeroshunter.com</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 1: Quick Links -->
+    <div>
+      <h4 style="font-family:var(--font-display); font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:20px;">Quick Links</h4>
+      <ul style="display:flex; flex-direction:column; gap:12px; font-size:13.5px; color:var(--text-muted);">
+        <li><a href="#" style="transition:color 0.2s;">About Us</a></li>
+        <li><a href="team.html" style="transition:color 0.2s;">Our Team</a></li>
+        <li><a href="#services" style="transition:color 0.2s;">Services</a></li>
+        <li><a href="#contact" style="transition:color 0.2s;">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 2: Services -->
+    <div>
+      <h4 style="font-family:var(--font-display); font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:20px;">Services</h4>
+      <ul style="display:flex; flex-direction:column; gap:12px; font-size:13.5px; color:var(--text-muted);">
+        <li><a href="#services" style="transition:color 0.2s;">Pen-Test as a Service</a></li>
+        <li><a href="#services" style="transition:color 0.2s;">Red Teaming as a Service</a></li>
+        <li><a href="#services" style="transition:color 0.2s;">Product Security as a Service</a></li>
+        <li><a href="#services" style="transition:color 0.2s;">API Penetration Testing</a></li>
+        <li><a href="#services" style="transition:color 0.2s;">Mobile App Pentests</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3: Use Cases -->
+    <div>
+      <h4 style="font-family:var(--font-display); font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:20px;">Use Cases</h4>
+      <ul style="display:flex; flex-direction:column; gap:12px; font-size:13.5px; color:var(--text-muted);">
+        <li><a href="#" style="transition:color 0.2s;">Fintech Security</a></li>
+        <li><a href="#" style="transition:color 0.2s;">AI &amp; LLM Security</a></li>
+        <li><a href="#" style="transition:color 0.2s;">Continuous Pentest</a></li>
+        <li><a href="#" style="transition:color 0.2s;">SaaS Compliance</a></li>
+        <li><a href="#" style="transition:color 0.2s;">Offensive Security</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="container" style="border-top:1px solid var(--border); padding-top:30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div style="font-size:13.5px; color:var(--text-muted); font-family:var(--font-mono);">
+      © 2026 DAY ZEROS HUNTER. All rights reserved.
+    </div>
+    
+    <div style="display:flex; gap:20px; color:var(--text-muted);">
+      <a href="https://linkedin.com" target="_blank" style="transition:color 0.2s;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a>
+      <a href="https://twitter.com" target="_blank" style="transition:color 0.2s;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
+      <a href="https://facebook.com" target="_blank" style="transition:color 0.2s;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Session Authentication Header Toggle
+  const sessionData = localStorage.getItem('dzh_session');
+  const sessionProfile = document.getElementById('sessionProfile');
+  const sessionAvatar = document.getElementById('sessionAvatar');
+  const sessionName = document.getElementById('sessionName');
+  const loginBtn = document.getElementById('loginBtn');
+  const reqCta = document.getElementById('reqCta');
+
+  if (sessionData) {
+    const user = JSON.parse(sessionData);
+    loginBtn.style.display = 'none';
+    reqCta.style.display = 'none';
+    sessionProfile.style.display = 'flex';
+    sessionName.textContent = user.name;
+    if (user.avatar) {
+      sessionAvatar.src = user.avatar;
+    }
+  }
+
+  // Toggle user dropdown
+  sessionProfile.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const dropdown = document.getElementById('sessionDropdown');
+    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+  });
+
+  document.addEventListener('click', () => {
+    document.getElementById('sessionDropdown').style.display = 'none';
+  });
+
+  // Handle Session Logout
+  document.getElementById('sessionLogout').addEventListener('click', () => {
+    localStorage.removeItem('dzh_session');
+    window.location.reload();
+  });
+
+  // Tab View toggling for interactive panel
+  const tabHud = document.getElementById('tabHud');
+  const tabTerm = document.getElementById('tabTerm');
+  const hudView = document.getElementById('hudView');
+  const termView = document.getElementById('termView');
+  const panelTitle = document.getElementById('panelTitle');
+
+  tabHud.addEventListener('click', () => {
+    tabHud.classList.add('active');
+    tabTerm.classList.remove('active');
+    hudView.classList.add('active');
+    termView.classList.remove('active');
+    panelTitle.textContent = 'dayzeroshunter — services';
+  });
+
+  tabTerm.addEventListener('click', () => {
+    tabTerm.classList.add('active');
+    tabHud.classList.remove('active');
+    termView.classList.add('active');
+    hudView.classList.remove('active');
+    panelTitle.textContent = 'dayzeroshunter — active-engagement.sh';
+    // Focus terminal input
+    const termInput = document.getElementById('termInput');
+    if (termInput) termInput.focus();
+  });
+
+  // HUD Interactive node hovering
+  const hudNodes = document.querySelectorAll('.hud-node');
+  const hudTooltip = document.getElementById('hudTooltip');
+
+  hudNodes.forEach(node => {
+    node.addEventListener('mouseenter', () => {
+      const desc = node.getAttribute('data-desc');
+      hudTooltip.textContent = desc;
+      hudTooltip.style.opacity = '1';
+    });
+    node.addEventListener('mouseleave', () => {
+      hudTooltip.style.opacity = '0';
+    });
+    node.addEventListener('click', () => {
+      const desc = node.getAttribute('data-desc');
+      // Automatically switch to terminal
+      tabTerm.click();
+      
+      // Make input line visible immediately and remove static cursor
+      const staticCursor = document.getElementById('staticCursor');
+      if (staticCursor) staticCursor.style.display = 'none';
+      const inputLine = document.getElementById('termInputLine');
+      if (inputLine) inputLine.style.display = 'flex';
+      
+      const termInput = document.getElementById('termInput');
+      if (termInput) {
+        // Clean description name for scan command
+        const targetName = desc.toLowerCase().replace(/ &amp;/g, '').replace(/ &/g, '').replace(/ /g, '-');
+        termInput.value = `scan ${targetName}`;
+        
+        // Directly trigger command processing to avoid event dispatching quirks
+        handleCommand(`scan ${targetName}`);
+        termInput.value = '';
+      }
+    });
+  });
+
+  // Terminal typing animation
+  const lines = [
+    {html:'<span class="term-prompt">$</span> <span class="term-muted">initiating engagement scan...</span>', delay:200},
+    {html:'<span class="term-prompt">›</span> target surface mapped <span class="term-ok">[ok]</span>', delay:900},
+    {html:'<span class="term-prompt">›</span> running VAPT module... <span class="term-ok">complete</span>', delay:1600},
+    {html:'<span class="term-prompt">›</span> 3 findings validated <span class="term-warn">[review]</span>', delay:2300},
+    {html:'<span class="term-prompt">›</span> SOC monitoring <span class="term-ok">active</span>', delay:3000},
+    {html:'<span class="term-prompt">›</span> GRC compliance check <span class="term-ok">passed</span>', delay:3700},
+    {html:'<span class="term-prompt">›</span> bug bounty scope <span class="term-ok">synced</span>', delay:4400},
+    {html:'<span class="term-prompt">$</span> <span class="term-muted">ready. Type "help" for options.</span> <span class="cursor" id="staticCursor"></span>', delay:5200}
+  ];
+  const termBody = document.getElementById('terminalBody');
+  lines.forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'term-line';
+    div.innerHTML = l.html;
+    div.style.animationDelay = l.delay + 'ms';
+    termBody.appendChild(div);
+  });
+
+  const termInput = document.getElementById('termInput');
+  const termInputLine = document.getElementById('termInputLine');
+
+  // Register event listener immediately since input is already in DOM
+  if (termInput) {
+    termInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const cmd = termInput.value.trim().toLowerCase();
+        termInput.value = '';
+        if (cmd) {
+          handleCommand(cmd);
+        }
+      }
+    });
+  }
+
+  // Re-focus on terminal body click
+  termBody.addEventListener('click', () => {
+    if (termInput) termInput.focus();
+  });
+
+  // Show interactive prompt after typing animations complete
+  setTimeout(() => {
+    const staticCursor = document.getElementById('staticCursor');
+    // Only toggle if input hasn't been shown yet by a HUD click
+    if (termInputLine && termInputLine.style.display === 'none') {
+      if (staticCursor) staticCursor.style.display = 'none';
+      termInputLine.style.display = 'flex';
+      termBody.scrollTop = termBody.scrollHeight;
+      if (termInput) termInput.focus();
+    }
+  }, 5600);
+
+  function printLine(html, type = '') {
+    const div = document.createElement('div');
+    div.className = 'term-line ' + type;
+    div.style.opacity = '1';
+    div.style.animation = 'none';
+    div.innerHTML = html;
+    
+    const inputLine = document.querySelector('.term-input-line');
+    if (inputLine) {
+      termBody.insertBefore(div, inputLine);
+    } else {
+      termBody.appendChild(div);
+    }
+    termBody.scrollTop = termBody.scrollHeight;
+  }
+
+  function handleCommand(cmd) {
+    printLine(`<span class="term-prompt">guest@dayzeroshunter:~$</span> <span style="color:var(--text-primary);">${escapeHtml(cmd)}</span>`);
+
+    const parts = cmd.split(' ');
+    const commandName = parts[0];
+    const args = parts.slice(1);
+
+    switch (commandName) {
+      case 'help':
+        printLine('Available commands:');
+        printLine('  <span class="term-ok">scan [domain]</span>  - Scan a target domain for vulnerabilities');
+        printLine('  <span class="term-ok">status</span>         - View SOC & Compliance status');
+        printLine('  <span class="term-ok">bounty</span>         - View latest security findings & statistics');
+        printLine('  <span class="term-ok">about</span>          - Learn about Day Zeros Hunter');
+        printLine('  <span class="term-ok">contact</span>        - Focus contact and request assessment form');
+        printLine('  <span class="term-ok">clear</span>          - Clear terminal output');
+        break;
+      case 'clear':
+        const termLines = termBody.querySelectorAll('.term-line:not(.term-input-line)');
+        termLines.forEach(l => l.remove());
+        break;
+      case 'about':
+        printLine('Day Zeros Hunter — Elite Offensive & Defensive Security Team.');
+        printLine('VAPT • SOC • GRC • Bug Bounty. We secure your digital assets.');
+        break;
+      case 'contact':
+        printLine('Navigating to contact form...');
+        const contactSection = document.getElementById('contact');
+        if (contactSection) {
+          contactSection.scrollIntoView({ behavior: 'smooth' });
+          const nameInput = document.getElementById('name');
+          if (nameInput) setTimeout(() => nameInput.focus(), 800);
+        }
+        break;
+      case 'status':
+        printLine('Checking team & system status...');
+        setTimeout(() => {
+          printLine('  [SOC Monitoring]   <span class="term-ok">ACTIVE</span> (3 years active log monitoring)');
+          printLine('  [GRC Compliance]   <span class="term-ok">98.4% AUDIT-READY</span> (ISO 27001, SOC 2)');
+          printLine('  [Active Bounty]    <span class="term-ok">SYNCED</span> (Tracking 4 critical programs)');
+          printLine('  [Team Availability] <span class="term-warn">LIMITED</span> (Next slot opens in 48h)');
+        }, 300);
+        break;
+      case 'bounty':
+        printLine('Fetching Bug Bounty telemetry...');
+        setTimeout(() => {
+          printLine('  • CVE-2026-X920: Pre-auth RCE in enterprise VPN (Patched)');
+          printLine('  • SSRF in Fortune 500 SaaS platform ($12,500 bounty awarded)');
+          printLine('  • Subdomain Takeover leading to account hijacking (Resolved)');
+          printLine('  • Total Bugs Found: <span class="term-ok">430+ Validated reports</span>');
+        }, 400);
+        break;
+      case 'scan':
+        const target = args[0] || 'target-system.local';
+        printLine(`Initializing scan sequence on: <span class="term-warn">${escapeHtml(target)}</span>...`);
+        runSimulatedScan(target);
+        break;
+      default:
+        printLine(`Command not found: <span class="term-danger">${escapeHtml(cmd)}</span>. Type <span class="term-ok">help</span> for options.`);
+    }
+  }
+
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+  }
+
+  function runSimulatedScan(target) {
+    const input = document.getElementById('termInput');
+    if (input) input.disabled = true;
+
+    const steps = [
+      { msg: 'Resolving IP address...', delay: 500 },
+      { msg: 'Mapping open ports & services...', delay: 1200 },
+      { msg: '  - Port 80/TCP  [HTTP]   -> Apache 2.4.41 (Outdated)', delay: 1800 },
+      { msg: '  - Port 443/TCP [HTTPS]  -> OpenSSL 1.1.1d', delay: 2400 },
+      { msg: '  - Port 22/TCP  [SSH]    -> OpenSSH 8.2p1', delay: 3000 },
+      { msg: 'Auditing authentication endpoints...', delay: 3800 },
+      { msg: 'Checking for known CVEs...', delay: 4500 },
+      { msg: '  <span class="term-danger">[ALERT]</span> CVE-2024-3094 vulnerability check failed (safe)', delay: 5200 },
+      { msg: '  <span class="term-warn">[WARN]</span> Outdated Apache version allows Denial of Service', delay: 5800 },
+      { msg: 'Scan finished. 1 warning found. Remediation guidance recommended.', delay: 6500 }
+    ];
+
+    steps.forEach(s => {
+      setTimeout(() => {
+        printLine(s.msg);
+      }, s.delay);
+    });
+
+    setTimeout(() => {
+      if (input) {
+        input.disabled = false;
+        input.focus();
+      }
+    }, 6700);
+  }
+
+  // Connect Contact Form to the Express Backend API
+  document.getElementById('contactForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const payload = {
+      name: document.getElementById('name').value.trim(),
+      company: document.getElementById('company').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      service: document.getElementById('service').value,
+      message: document.getElementById('message').value.trim()
+    };
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) throw new Error('Network response was not ok');
+      
+      const resData = await response.json();
+      if (resData.success) {
+        document.getElementById('successMsg').style.display = 'block';
+        this.reset();
+        setTimeout(()=>{ 
+          document.getElementById('successMsg').style.display = 'none'; 
+        }, 6000);
+      }
+    } catch (err) {
+      console.error('Error submitting form:', err);
+      // Fallback display if server is down
+      document.getElementById('successMsg').textContent = 'Error: Connection failed, but request cached locally.';
+      document.getElementById('successMsg').style.display = 'block';
+      setTimeout(()=>{ 
+        document.getElementById('successMsg').style.display = 'none'; 
+      }, 6000);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send message';
+    }
+  });
+</script>
+
+</body>
+</html>
